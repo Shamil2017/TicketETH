@@ -237,14 +237,16 @@ function buyTicket(uint256 ticketId) external payable ticketExists(ticketId) {
     if (e.maxTicketsPerUser > 0) {
         require(boughtCount[t.eventId][msg.sender] < e.maxTicketsPerUser, "Purchase limit reached");
     }
+	// фиксация владения в блокчейне
+    t.owner = msg.sender;
+    boughtCount[t.eventId][msg.sender] += 1;
+	
 
     // перевод денег организатору
     (bool ok, ) = e.organizer.call{value: t.priceWei}("");
     require(ok, "Payment failed");
 
-    // фиксация владения в блокчейне
-    t.owner = msg.sender;
-    boughtCount[t.eventId][msg.sender] += 1;
+    
 
     emit TicketPurchased(ticketId, t.eventId, msg.sender, t.priceWei);
 }
